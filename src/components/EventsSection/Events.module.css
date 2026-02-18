@@ -1,144 +1,158 @@
-.mainContainer{
-    padding-top: 20vh;
-    /* height: 100vh; */
-    width: 100%;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
+.wrapper[data-theme='light'] {
+  --bg-page: #ffffff;
+  --text-primary: #202124;
+  --text-secondary: #5f6368;
+  --card-bg: #ffffff;
+  --border-color: #e8eaed;
 }
 
-.infoContainer h1{
-    font-family: 'Open Sans';
-    font-size: 65px;
+.wrapper[data-theme='dark'] {
+  --bg-page: #151515;
+  --text-primary: #ffffff;
+  --text-secondary: #bdc1c6;
+  --card-bg: #242526;
+  --border-color: #3c4043;
 }
 
-.key1{
-    font-size: 100px;
+.wrapper {
+  background-color: var(--bg-page);
+  min-height: 100vh;
+  padding: 120px 20px 60px 20px;
+  transition: background-color 0.3s ease;
 }
 
-.infoContainer{
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 20px;
-}
-.infoContainer h1 span{
-    color: #4285F4;
-}
+.container { max-width: 1200px; margin: 0 auto; }
 
-
-
-.numbers{
-    box-sizing: border-box;
-    /* padding: 20px; */
-    /* background-color: aqua; */
-    display: flex;
-    align-items: center;
-    justify-content: space-around;
-    gap: 20px;
+.sectionTitle {
+  font-size: 3.5rem; 
+  font-weight: 800;
+  color: var(--text-primary);
+  margin-bottom: 40px;
+  letter-spacing: -1.5px;
 }
 
-.numbers h1{
-    text-align: center;
-    font-size: 50px;
-    position: relative;
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 25px;
 }
 
-.numbers h1:nth-child(3)::after{
-    content: "+";
-    position: absolute;
-    top: -2%;
-    left: 95%;
-    animation: opacity 2s ease-in-out;
+.card {
+  background: var(--card-bg);
+  border: 1px solid var(--border-color);
+  border-radius: 20px;
+  padding: 30px 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  transition: all 0.3s ease;
 }
 
-.upComingEventsContainer h1, .prevEventsContainer h1{
-    color: #4285F4;
-    font-size: 50px;
-
-}
-@keyframes opacity {
-    from{
-        opacity: 0;
-    }
-    to{
-        opacity: 1;
-    }
+.card:hover {
+  transform: translateY(-8px);
+  border-color: var(--hover-color);
+  box-shadow: 0 15px 30px rgba(0, 0, 0, 0.1);
 }
 
-.numbers h1 span{
-    font-size: 30px;
-    display: block;
-    color: var(--color);
+.logoWrapper {
+  position: relative;
+  width: 130px; 
+  height: 130px;
+  margin-bottom: 20px;
 }
 
-.eventsContainer{
-    margin-top: 100px;
-    width: 100%;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 100px;
-    overflow-x: hidden;
+.logoCircle {
+  width: 120px;
+  height: 120px;
+  position: relative;
 }
 
-.upComingEventsContainer, .prevEventsContainer{
-    display: flex;
-    align-items: center;
-    flex-direction: column;
-    width: 100%;
-    gap: 50px;
-    /* align-content: flex-end; */
-    /* flex-basis: 10%; */
+.logoCircle::before {
+  content: "";
+  position: absolute;
+  inset: -4px; 
+  border-radius: 50%;
+  padding: 4px; 
+  background: conic-gradient(#4285F4 90deg, #EA4335 90deg 180deg, #FBBC04 180deg 270deg, #34A853 270deg);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
 }
 
-.upComingEventsContainer{
-    justify-content: start;
+.imageFrame {
+  width: 100%;
+  height: 100%;
+  background: #ffffff;
+  border-radius: 50%;
+  overflow: hidden;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  border: 1px solid var(--border-color);
 }
 
-.cards{
-    width: 80%;
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: center;
-    gap: 50px;
+.eventImage {
+  width: 100%; /* Changed to fill frame as it is now an official URL image */
+  height: 100%;
+  object-fit: cover; /* Ensures photos don't stretch */
 }
 
-/* .upComingEventsContainer h1{
-    color: #999;
-} */
-
-.cards h1.noEventInfo{
-    color: #fff;
+.date {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  margin-bottom: 8px;
 }
 
-.mainContainer.dark{
-    color: #fff;
+.type {
+  font-size: 1.3rem;
+  font-weight: 800;
+  color: var(--text-primary);
+  margin-bottom: 5px;
 }
 
-@media (max-width: 800px) {
-    h1{
-        font-size: 30px;
-    }
+.title {
+  font-size: 1.1rem;
+  color: #4285F4;
+  font-weight: 600;
+  margin-bottom: 15px;
+  line-height: 1.3;
+}
 
-    .upComingEventsContainer h1, .prevEventsContainer h1{
-        font-size: 35px;
-    }
+.location {
+  margin-bottom: 25px;
+  font-size: 0.95rem;
+  color: var(--text-secondary);
+  line-height: 1.4;
+}
 
-    .numbers h1{
-        font-size: 30px;
-    }
-    .numbers h1:nth-child(3):after{
-        left: 90%;
-    }
+.registerBtn {
+  margin-top: 20px;
+  padding: 10px 30px;
+  background: #1a73e8;
+  color: #ffffff !important;
+  border-radius: 30px;
+  font-weight: 700;
+  font-size: 0.95rem;
+  text-decoration: none;
+  transition: 0.2s;
+}
 
-    .numbers h1 span{
-        width: 100%;
-        font-size: 23px;
-    }
+.registerBtn:hover { background: #174ea6; }
 
+.divider {
+  height: 2px;
+  background: var(--border-color);
+  margin: 60px 0;
+}
+
+.noEvents {
+  grid-column: 1 / -1;
+  padding: 40px;
+  text-align: center;
+  color: var(--text-secondary);
+  border: 2px dashed var(--border-color);
+  border-radius: 20px;
 }
