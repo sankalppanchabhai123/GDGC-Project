@@ -1,68 +1,82 @@
 import React, { useState, useEffect, useRef } from "react";
+import {
+  Github,
+  ExternalLink,
+  Code2,
+  CheckCircle2,
+  Clock,
+  Layers,
+  Users,
+} from "lucide-react";
+import { getProjects } from "../../getData/getProjectsData"; // 👈 your fetch function
 
-// --- Project Slides Data ---
-const slidesData = [
+/* ✅ Keep your existing static data as fallback */
+const fallbackSlidesData = [
   {
     title: "AI Code Generator",
     description:
-      "A web-based AI tool that converts plain English instructions into clean, production-ready code. Users can describe logic, algorithms, or features, and the system generates optimized code snippets instantly. Built to improve developer productivity, reduce boilerplate work, and accelerate prototyping across multiple programming languages.",
+      "A web-based AI tool that converts plain English instructions into clean, production-ready code.",
     image:
       "https://images.unsplash.com/photo-1564865878688-9a244444042a?q=80&w=2070&auto=format&fit=crop",
-    bgColor: "#151515",
-    textColor: "#e5e7eb",
-    liveLink: "https://your-live-demo.com", 
-    githubLink: "https://github.com/yourusername/ai-code-generator",
-  },
-  {
-    title: "Smart Debugger & Refactor Tool",
-    description:
-      "An intelligent debugging platform that analyzes source code to detect logical errors, syntax issues, and performance bottlenecks. It also suggests refactored versions following best practices, improving readability, maintainability, and execution efficiency. Ideal for learning, debugging, and improving real-world codebases.",
-    image:
-      "https://images.unsplash.com/photo-1516321497487-e288fb19713f?q=80&w=2070&auto=format&fit=crop",
-    bgColor: "#0e1324",
-    textColor: "#e5e7eb",
-    liveLink: "https://your-live-demo.com",
-    githubLink: "https://github.com/yourusername/smart-debugger",
-  },
-  {
-    title: "Multi-Language Code Translator",
-    description:
-      "A developer tool that translates code between different programming languages such as JavaScript, Python, Java, and C++. It helps developers quickly understand unfamiliar languages by converting known code into a target language while preserving logic and structure.",
-    image:
-      "https://images.unsplash.com/photo-1608306448197-e83633f1261c?q=80&w=1974&auto=format&fit=crop",
-    bgColor: "#090d18",
-    textColor: "#e5e7eb",
-    liveLink: "https://your-live-demo.com",
-    githubLink: "https://github.com/yourusername/code-translator",
-  },
-  {
-    title: "Developer Workflow Automation",
-    description:
-      "A productivity-focused application that automates repetitive developer tasks such as generating documentation, creating unit tests, formatting code, and producing API summaries. Designed to streamline development workflows and allow engineers to focus more on problem-solving and feature building.",
-    image:
-      "https://images.unsplash.com/photo-1522071820081-009f0129c71c?q=80&w=2070&auto=format&fit=crop",
-    bgColor: "#0b1120",
-    textColor: "#e5e7eb",
-    liveLink: "https://your-live-demo.com",
-    githubLink: "https://github.com/yourusername/workflow-automation",
+    technologies: ["React", "TensorFlow", "Node.js", "Firebase"],
+    status: "ongoing",
+    members: ["Dev One", "Dev Two"],
+    liveLink: "#",
+    githubLink: "#",
   },
 ];
 
 export default function ScrollingFeatureShowcase() {
   const [activeIndex, setActiveIndex] = useState(0);
+  const [slidesData, setSlidesData] = useState([]); // 👈 state instead of const
   const scrollContainerRef = useRef(null);
 
+  /* 🔥 FIREBASE FETCH (Only logic added) */
+  useEffect(() => {
+    async function fetchProjects() {
+      try {
+        const data = await getProjects();
+
+        if (!data || data.length === 0) {
+          setSlidesData(fallbackSlidesData);
+        } else {
+          const mapped = data.map((p) => ({
+            title: p.title || "Untitled",
+            description: p.description || "",
+            image: p.imageUrl || "",
+            technologies: p.technologies || [],
+            status: p.status || "ongoing",
+            members: p.members || [],
+            liveLink: p.liveLink || "#",
+            githubLink: p.githubLink || "#",
+          }));
+
+          setSlidesData(mapped);
+        }
+      } catch (error) {
+        console.error("Firebase fetch failed:", error);
+        setSlidesData(fallbackSlidesData);
+      }
+    }
+
+    fetchProjects();
+  }, []);
+
+  /* 🔥 SCROLL LOGIC (UNCHANGED — just small safety fix) */
   useEffect(() => {
     const container = scrollContainerRef.current;
-    if (!container) return;
+    if (!container || slidesData.length === 0) return;
 
     const handleScroll = () => {
-      const scrollableHeight = container.scrollHeight - window.innerHeight;
-      const stepHeight = scrollableHeight / slidesData.length;
+      const scrollableHeight =
+        container.scrollHeight - window.innerHeight;
+
+      const stepHeight =
+        scrollableHeight / slidesData.length || 1;
 
       const index = Math.min(
         slidesData.length - 1,
-        Math.floor(container.scrollTop / stepHeight),
+        Math.floor(container.scrollTop / stepHeight)
       );
 
       setActiveIndex(index);
@@ -70,143 +84,279 @@ export default function ScrollingFeatureShowcase() {
 
     container.addEventListener("scroll", handleScroll);
     return () => container.removeEventListener("scroll", handleScroll);
-  }, []);
+  }, [slidesData]);
 
-  const dynamicStyles = {
-    backgroundColor: "#151515",
-    color: slidesData[activeIndex].textColor,
-    transition: "background-color 0.6s ease, color 0.6s ease",
+  const getStatusStyle = (status) => {
+    switch (status) {
+      case "completed":
+        return "text-emerald-400 border-emerald-500/20 bg-emerald-500/5";
+      case "ongoing":
+        return "text-blue-400 border-blue-500/20 bg-blue-500/5";
+      default:
+        return "text-amber-400 border-amber-500/20 bg-amber-500/5";
+    }
   };
-
-  const gridPatternStyle = {
-    "--grid-color": "rgba(255,255,255,0.22)",
-    backgroundImage: `
-      linear-gradient(to right, var(--grid-color) 1px, transparent 1px),
-      linear-gradient(to bottom, var(--grid-color) 1px, transparent 1px)
-    `,
-    backgroundSize: "3.5rem 3.5rem",
-  };
-
+  
   return (
-    <div style={{ paddingBottom:"100px"}}>
-    <div
-      ref={scrollContainerRef}
-      className="h-screen w-full overflow-y-auto "
-      style={{ scrollbarWidth: "none", msOverflowStyle: "none"  }}
-    >
-      <div style={{ height: `${slidesData.length * 100}vh`  }}>
-        <div
-          className="sticky top-0 h-screen w-full flex items-center justify-center"
-          style={dynamicStyles}
-        >
-          <div className="grid grid-cols-1 md:grid-cols-2 h-full w-full max-w-7xl mx-auto">
-            {/* LEFT SECTION */}
-            <div className="relative flex flex-col justify-center p-10 md:p-16 border-r border-white/10" >
-              {/* Pagination */}
-              <div className="absolute top-40 left-16 flex space-x-2 " style={{ gap: "4px" }}>
-                {slidesData.map((_, index) => (
-                  <button
-                    key={index}
-                    onClick={() => {
-                      const container = scrollContainerRef.current;
-                      if (!container) return;
+    <div className="bg-[#0a0a0a]">
+      <div
+        ref={scrollContainerRef}
+        className="h-screen w-full overflow-y-auto no-scrollbar"
+        style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
+      >
+        <div style={{ height: `${slidesData.length * 100}vh` }}>
+          {/* Main Container: Added pt-[80px] to push content below Navbar */}
+          <div className="main-container sticky top-0 h-screen w-full flex items-center justify-center overflow-hidden bg-[#0a0a0a]">
+            <div className="custom-glow absolute rounded-full" />
 
-                      const scrollableHeight =
-                        container.scrollHeight - window.innerHeight;
-                      const stepHeight = scrollableHeight / slidesData.length;
+            <div className="grid grid-cols-1 md:grid-cols-2 h-full w-full max-w-7xl mx-auto z-10">
+              <div className="left-section-container relative flex flex-col justify-center border-r border-white/5">
+                {/* Adjusted top value to avoid navbar overlap */}
+                {/* --- PAGINATION (Now Vertical & Centered) --- */}
+                <div className="pagination-dots fixed left-4 md:left-8 top-1/2 -translate-y-1/2 flex flex-col gap-4 z-50">
+                  {slidesData.map((_, index) => (
+                    <div
+                      key={index}
+                      className={`rounded-full transition-all duration-500 cursor-pointer ${
+                        index === activeIndex
+                          ? "h-12 w-1 bg-indigo-500" // Active: Tall and colored
+                          : "h-6 w-1 bg-white/10 hover:bg-white/30" // Inactive: Short and dim
+                      }`}
+                      onClick={() => {
+                        // Optional: Add smooth scroll to section logic here
+                        const container = scrollContainerRef.current;
+                        const stepHeight =
+                          (container.scrollHeight - window.innerHeight) /
+                          (slidesData.length - 1);
+                        container.scrollTo({
+                          top: index * stepHeight,
+                          behavior: "smooth",
+                        });
+                      }}
+                    />
+                  ))}
+                </div>
 
-                      container.scrollTo({
-                        top: stepHeight * index,
-                        behavior: "smooth",
-                      });
-                    }}
-                    className={`h-1 rounded-full transition-all duration-500 ${
-                      index === activeIndex
-                        ? "w-12 bg-white"
-                        : "w-6 bg-white/30"
-                    }`}
-                  />
-                ))}
-              </div>
-
-              {/* Text */}
-              <div className="relative h-64">
-                {slidesData.map((slide, index) => (
-                  <div
-                    key={index}
-                    className={`absolute inset-0 transition-all duration-700 ${
-                      index === activeIndex
-                        ? "opacity-100 translate-y-0"
-                        : "opacity-0 translate-y-10"
-                    }`}
-                  >
-                    <h2 className="text-5xl font-bold text-white">
-                      {slide.title}
-                    </h2>
-
-                    <p className=" max-w-md text-gray-300" style={{ marginTop: "16px" }}>
-                      {slide.description}
-                    </p>
-
-                    
-                        <h3 className= " font-bold text-white"  style={{ marginTop: "12px" , color:"white"}}>Tech stack</h3>
-                  
-                  </div>
-                ))}
-              </div>
-
-              {/* Buttons */}
-              <div className="absolute bottom-16 left-16 flex" style={{ gap: "1rem" }}>
-                <a
-                  href={slidesData[activeIndex].liveLink}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="px-8 py-3 rounded-full bg-indigo-600 text-white font-semibold hover:bg-indigo-500 transition"
-                  style={{ padding: "12px 32px" }}
-                >
-                  Live Demo
-                </a>
-                <a
-                  href={slidesData[activeIndex].githubLink}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="px-8 py-3 rounded-full border-2 border-white text-white font-semibold hover:bg-white hover:text-indigo-600 transition"
-                  style={{ padding: "12px 32px" }}
-                >
-                  GitHub
-                </a>
-              </div>
-            </div>
-
-            {/* RIGHT SECTION */}
-            <div
-              className="hidden md:flex items-center justify-center p-8"
-              style={gridPatternStyle}
-            >
-             <div className="relative aspect-square w-[60%] max-w-[420px] overflow-hidden rounded-2xl shadow-2xl">
-                
-                <div
-                  className="absolute w-full h-full transition-transform duration-700"
-                  style={{
-                    transform: `translateY(-${activeIndex * 100}%)`,
-                  }}
-                >
+                <div className="relative h-full flex items-center">
                   {slidesData.map((slide, index) => (
-                    <div key={index} className="w-full h-full">
-                      <img
-                        src={slide.image}
-                        alt={slide.title}
-                        className="w-full h-full object-cover"
-                      />
+                    <div
+                      key={index}
+                      className={`absolute inset-0 transition-all duration-700 flex flex-col justify-center ${
+                        index === activeIndex
+                          ? "opacity-100 translate-y-0"
+                          : "opacity-0 translate-y-10 pointer-events-none"
+                      }`}
+                    >
+                      <div
+                        className={`transition-all duration-1000 transform ${activeIndex === index ? "translate-x-0 opacity-100" : "-translate-x-12 opacity-0"}`}
+                      >
+                        <div className="header-meta flex items-center">
+                          <span
+                            className={`status-badge border text-[9px] md:text-[10px] font-black uppercase tracking-widest flex items-center ${getStatusStyle(slide.status)}`}
+                          >
+                            {slide.status === "completed" ? (
+                              <CheckCircle2 size={12} />
+                            ) : (
+                              <Clock size={12} />
+                            )}
+                            {slide.status}
+                          </span>
+                          <div className="divider-line bg-white/10" />
+                          <span className="text-white/40 font-mono text-[9px] md:text-[10px] uppercase tracking-tighter">
+                            Project 0{index + 1}
+                          </span>
+                        </div>
+
+                        {/* Responsive Font Sizes */}
+                        <h2 className="project-title text-3xl sm:text-4xl md:text-6xl font-black italic uppercase leading-[0.9] tracking-tighter text-white">
+                          {slide.title.split(" ").map((word, i) => (
+                            <span
+                              key={i}
+                              className={
+                                i % 2 === 1 ? "text-indigo-500 block" : "block"
+                              }
+                            >
+                              {word}
+                            </span>
+                          ))}
+                        </h2>
+
+                        <p className="project-description text-gray-400 text-base md:text-lg leading-relaxed border-l-2 border-indigo-500/30">
+                          {slide.description}
+                        </p>
+
+                        <div className="tech-stack-grid grid grid-cols-2">
+                          <div>
+                            <div className="label-spacing flex items-center text-white/30 text-[10px] font-black uppercase tracking-widest">
+                              <Code2 size={14} /> Built With
+                            </div>
+                            <div className="flex flex-wrap tech-badge-gap">
+                              {slide.technologies.map((tech, i) => (
+                                <span
+                                  key={i}
+                                  className="tech-badge text-xs font-bold text-indigo-300 bg-indigo-500/10 rounded"
+                                >
+                                  {tech}
+                                </span>
+                              ))}
+                            </div>
+                          </div>
+
+                          <div>
+                            <div className="label-spacing flex items-center text-white/30 text-[10px] font-black uppercase tracking-widest">
+                              <Users size={14} /> Contributors
+                            </div>
+                            <div className="contributor-list flex">
+                              {slide.members.map((member, i) => (
+                                <div
+                                  key={i}
+                                  className="member-avatar w-8 h-8 md:w-10 md:h-10 rounded-full bg-[#151515] border-2 border-[#0a0a0a] flex items-center justify-center text-[10px] font-bold ring-1 ring-white/10 text-white"
+                                >
+                                  {member
+                                    .split(" ")
+                                    .map((n) => n[0])
+                                    .join("")}
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+                        </div>
+
+                        <div className="action-links-container flex items-center">
+                          <a
+                            href={slide.liveLink}
+                            className="live-btn group relative flex items-center bg-white text-black rounded-full font-black overflow-hidden transition-transform active:scale-95"
+                          >
+                            <span className="relative z-10 flex items-center gap-2 text-sm md:text-base">
+                              VIEW LIVE <ExternalLink size={18} />
+                            </span>
+                            <div className="absolute inset-0 bg-indigo-500 translate-y-full group-hover:translate-y-0 transition-transform duration-300" />
+                          </a>
+                          <a
+                            href={slide.githubLink}
+                            className="github-btn rounded-full border border-white/10 hover:bg-white/5 transition-colors text-white"
+                          >
+                            <Github size={20} />
+                          </a>
+                        </div>
+                      </div>
                     </div>
                   ))}
+                </div>
+              </div>
+
+              {/* --- RIGHT SECTION --- */}
+              <div className="right-section-container hidden md:flex items-center justify-center">
+                <div className="image-frame relative aspect-square w-[75%] max-w-[420px] overflow-hidden rounded-[2rem] shadow-2xl border border-white/10">
+                  {/* ... image content same as before */}
+                  <div
+                    className="absolute w-full h-full transition-transform duration-700"
+                    style={{ transform: `translateY(-${activeIndex * 100}%)` }}
+                  >
+                    {slidesData.map((slide, index) => (
+                      <div key={index} className="w-full h-full relative">
+                        <img
+                          src={slide.image}
+                          alt={slide.title}
+                          className="w-full h-full object-cover grayscale-[20%]"
+                        />
+                        <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
+                      </div>
+                    ))}
+                  </div>
                 </div>
               </div>
             </div>
           </div>
         </div>
       </div>
-    </div>
+
+      <style>{`
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        
+        /* Navbar Offset - Adjust 80px to match your actual navbar height */
+        .main-container { 
+          padding-top: 80px; 
+        }
+
+        /* Responsive Container Padding */
+        .left-section-container { padding: 1.5rem; }
+        @media (min-width: 768px) {
+          .left-section-container { padding: 4rem; }
+        }
+
+       .pagination-dots { 
+  /* Removing previous horizontal absolute positioning */
+  position: fixed; 
+  left: 1.5rem; 
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  z-index: 100;
+}
+     @media (min-width: 768px) {
+  .pagination-dots { 
+    left: 2.5rem; 
+  }
+}
+
+        /* Header responsiveness */
+        .header-meta { gap: 0.75rem; margin-bottom: 1.5rem; }
+        .divider-line { height: 1px; width: 2rem; }
+        
+        .project-title { margin-bottom: 1.5rem; }
+        
+        /* Description and Tech Spacing */
+        .project-description { 
+          margin-bottom: 2rem; 
+          padding-left: 1rem; 
+          font-size: 0.95rem;
+        }
+        
+        @media (min-width: 768px) {
+          .project-description { font-size: 1.125rem; padding-left: 1.5rem; }
+        }
+
+        .tech-stack-grid { gap: 1rem; margin-bottom: 2rem; }
+        .tech-badge { padding: 0.2rem 0.5rem; gap: 1rem; }
+        .tech-badge-gap { gap: 0.5rem; margin-top: 0.5rem; }
+        .member-avatar { margin-left: -0.5rem; }
+        contributor-list { margin-top: 0.5rem; }
+
+        .action-links-container { gap: 1rem; }
+        .live-btn { padding: 0.8rem 1.5rem; }
+        @media (min-width: 768px) {
+          .live-btn { padding: 1.25rem 2.5rem; }
+        }
+
+        .custom-glow { 
+          top: 50%; 
+          left: 25%; 
+          transform: translate(-50%, -50%); 
+          width: 300px; 
+          height: 300px; 
+          background: rgba(79, 70, 229, 0.08); 
+          filter: blur(80px); 
+        }
+        .left-section-container { 
+  padding-left: 4rem; /* Increased padding to clear the dots */
+  padding-right: 1.5rem;
+}
+
+@media (min-width: 768px) {
+  .left-section-container { 
+    padding-left: 7rem; 
+    padding-right: 4rem;
+  }
+}
+        .right-section-container {
+          --grid-color: rgba(255, 255, 255, 0.03);
+          background-image: linear-gradient(to right, var(--grid-color) 1px, transparent 1px), linear-gradient(to bottom, var(--grid-color) 1px, transparent 1px);
+          background-size: 3rem 3rem;
+        }
+      `}</style>
     </div>
   );
 }

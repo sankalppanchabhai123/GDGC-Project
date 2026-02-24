@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import LeftBar from "../components/Admin/leftBar/LeftBar";
 import AddUser from "../components/Admin/AddUsers/AddUser";
 import AddMember from "../components/Admin/Addmember/AddMembers";
+import AddProjects from "../components/Admin/AddProjects/AddProjects";
 
 
 
@@ -14,6 +15,8 @@ const AdminPage = () => {
         return <AddUser />;
       case"members":
          return <AddMember/>;
+      case"projects":
+         return <AddProjects />;
       default:
         return <div> please select the tab</div>
     }
