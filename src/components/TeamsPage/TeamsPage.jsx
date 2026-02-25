@@ -1,7 +1,7 @@
 import React, { useContext, useEffect, useState } from 'react'
 import classes from './TeamsPage.module.css'
 
-import { TeamCard } from '../common'
+// import { TeamCard } from '../common'
 // import info from './TeamsInfo'
 import TechIcon from '../common/SVGs/TechIcon'
 import DesignIcon from '../common/SVGs/DesignIcon'
@@ -11,7 +11,7 @@ import TechTeamPage from './TechTeamPage/TechTeamPage'
 import DesignTeam from './DesignTeamPage/DesignTeam'
 import ManagementTeam from './ManagementTeam/ManagementTeam'
 import PRTeam from './PRTeam/PRTeam'
-import { getAllTeamsData  } from '../../getData/getAllTeamsData'
+import { getAllTeamsData } from '../../getData/getAllTeamsData'
 
 import { ThemeContext } from '../../App'
 import bgg from '../../assets/bgg.png'
@@ -21,7 +21,8 @@ import meet2 from '../../assets/meetb.svg'
 import AOS from 'aos';
 import 'aos/dist/aos.css';
 // 
-
+// import { Swiper, SwiperSlide } from 'swiper/react';
+// import { Autoplay, EffectCoverflow, Pagination } from 'swiper/modules';
 // new
 const teamMembersLead = [
   {
@@ -286,15 +287,15 @@ const TeamsPage = () => {
   const [leads, setLeads] = useState([])
 
   const [teamData, setTeamData] = useState([]);
-    
-      useEffect(() => {
-        const fetchData = async () => {
-          const data = await getAllTeamsData();
-          setTeamData(data);
-        };
-    
-        fetchData();
-      }, []);
+
+  useEffect(() => {
+    const fetchData = async () => {
+      const data = await getAllTeamsData();
+      setTeamData(data);
+    };
+
+    fetchData();
+  }, []);
 
 
   return (
